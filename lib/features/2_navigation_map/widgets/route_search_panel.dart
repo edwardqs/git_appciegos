@@ -18,6 +18,8 @@ class RouteSearchPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const Color primaryBlue = Color(0xFF0A4F9C);
+
     return Positioned(
       top: 50,
       left: 16,
@@ -50,29 +52,24 @@ class RouteSearchPanel extends StatelessWidget {
               ),
               const SizedBox(height: 16),
 
-              // 🚗 Campos
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              // --- 🚗 CAMPOS (Reestructurados) ---
+              Column( // <-- CAMBIO: Era un Row
                 children: [
-                  Column(
-                    children: const [
-                      Icon(Icons.circle_outlined, color: Color(0xFF0A4F9C)),
-                      SizedBox(height: 8),
-                      Icon(Icons.more_vert, color: Colors.grey),
-                      SizedBox(height: 8),
-                      Icon(Icons.location_on_outlined, color: Color(0xFF0A4F9C)),
-                    ],
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        TextField(
+                  // --- FILA 1: Mi Ubicación ---
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center, // <-- Alinear verticalmente
+                    children: [
+                      const Icon(Icons.circle_outlined, color: primaryBlue, size: 28), // <-- Icono 1
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: TextField( // <-- Campo 1
                           controller: TextEditingController(text: "Mi ubicación"),
                           readOnly: true,
+                          style: const TextStyle(
+                            color: primaryBlue,
+                            fontWeight: FontWeight.w600,
+                          ),
                           decoration: InputDecoration(
-                            filled: true,
-                            fillColor: Colors.grey[200],
                             border: OutlineInputBorder(
                               borderSide: BorderSide.none,
                               borderRadius: BorderRadius.circular(8),
@@ -83,13 +80,34 @@ class RouteSearchPanel extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const SizedBox(height: 12),
-                        TextField(
+                      ),
+                    ],
+                  ),
+
+                  // --- Separador de puntos (alineado) ---
+                  Row(
+                    children: const [
+                      SizedBox(width: 4), // Pequeño ajuste visual
+                      Icon(Icons.more_vert, color: Colors.grey, size: 20),
+                    ],
+                  ),
+
+                  // --- FILA 2: Destino ---
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center, // <-- Alinear verticalmente
+                    children: [
+                      const Icon(Icons.location_on_outlined, color: primaryBlue, size: 28), // <-- Icono 2
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: TextField( // <-- Campo 2
                           controller: destinationController,
+                          style: const TextStyle(
+                            color: primaryBlue,
+                            fontWeight: FontWeight.w600,
+                          ),
                           decoration: InputDecoration(
                             hintText: "Ubicación destino",
-                            filled: true,
-                            fillColor: Colors.grey[200],
+                            hintStyle: TextStyle(color: primaryBlue.withValues(alpha: 0.7)),
                             border: OutlineInputBorder(
                               borderSide: BorderSide.none,
                               borderRadius: BorderRadius.circular(8),
@@ -100,11 +118,12 @@ class RouteSearchPanel extends StatelessWidget {
                             ),
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ],
               ),
+              // --- FIN DE CAMPOS Reestructurados ---
 
               // 📍 Lista de sugerencias
               if (showSuggestions && suggestions.isNotEmpty) ...[

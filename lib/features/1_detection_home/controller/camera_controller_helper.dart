@@ -6,12 +6,13 @@ import 'package:flutter/foundation.dart';
 class CameraControllerHelper {
   CameraController? controller;
   Future<void>? initializeFuture;
+  bool _isStreaming = false;
 
   Future<void> initializeCamera(void Function(VoidCallback fn) setState) async {
     try {
       final cameras = await availableCameras();
       final backCamera = cameras.firstWhere(
-            (camera) => camera.lensDirection == CameraLensDirection.back,
+        (camera) => camera.lensDirection == CameraLensDirection.back,
         orElse: () => cameras.first,
       );
 
@@ -29,7 +30,25 @@ class CameraControllerHelper {
     }
   }
 
+  void startImageStream(void Function(CameraImage image) onImage) {
+    if (controller == null || _isStreaming) return;
+    debugPrint('ML: Starting image stream...');
+    controller!.startImageStream((image) {
+      debugPrint('ML: Frame received: ${image.width}x${image.height}');
+      onImage(image);
+    });
+    _isStreaming = true;
+    debugPrint('ML: Image stream started successfully');
+  }
+
+  Future<void> stopImageStream() async {
+    if (controller == null || !_isStreaming) return;
+    await controller!.stopImageStream();
+    _isStreaming = false;
+  }
+
   void dispose() {
+    _isStreaming = false;
     controller?.dispose();
   }
 }

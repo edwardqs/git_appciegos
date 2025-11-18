@@ -123,7 +123,7 @@ class MapSearchCard extends StatelessWidget {
         filled: true,
         fillColor: Colors.grey[200],
         hintText: hint,
-        hintStyle: TextStyle(color: color.withOpacity(0.7)),
+        hintStyle: TextStyle(color: color.withValues(alpha: 0.7)),
         border: OutlineInputBorder(
           borderSide: BorderSide.none,
           borderRadius: BorderRadius.circular(12),

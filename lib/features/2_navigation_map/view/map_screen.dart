@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart'; // <-- 1. IMPORTAR
+import 'package:go_router/go_router.dart'; // <-- 2. IMPORTAR
+import '../../../core/theme/app_colors.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -8,25 +11,28 @@ import 'package:http/http.dart' as http;
 
 // Widgets
 import '../widgets/route_search_panel.dart';
-import '../widgets/map_share_button.dart';
+// import '../widgets/map_share_button.dart'; // <-- Ya no lo usamos
 import '../widgets/map_fab_location.dart';
 
 // Utils
 import '../utils/map_constants.dart';
 import '../utils/map_colors.dart';
+import '../controller/route_provider.dart'; // <-- 3. IMPORTAR EL NUEVO PROVIDER
 
-class MapScreen extends StatefulWidget {
+// <-- 4. CAMBIAR A ConsumerStatefulWidget
+class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key});
 
   @override
-  State<MapScreen> createState() => _MapScreenState();
+  ConsumerState<MapScreen> createState() => _MapScreenState(); // <-- 5. CAMBIAR
 }
 
-class _MapScreenState extends State<MapScreen> {
+// <-- 6. CAMBIAR A ConsumerState
+class _MapScreenState extends ConsumerState<MapScreen> {
   final MapController _mapController = MapController();
   final TextEditingController _destinationController = TextEditingController();
 
-  final String _maptilerApiKey = MapConstants.maptilerKey;
+  // final String _maptilerApiKey = MapConstants.maptilerKey; // Eliminado por no usarse
   final String _orsApiKey = MapConstants.orsKey;
 
   LatLng? _currentLocation;
@@ -63,8 +69,12 @@ class _MapScreenState extends State<MapScreen> {
     if (permission == LocationPermission.deniedForever) return _stopLoading();
 
     try {
+      const LocationSettings locationSettings = LocationSettings(
+        accuracy: LocationAccuracy.high,
+      );
+
       final pos = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
+        locationSettings: locationSettings,
       ).timeout(const Duration(seconds: 10));
 
       setState(() {
@@ -168,10 +178,19 @@ class _MapScreenState extends State<MapScreen> {
     ];
   }
 
+  // --- 7. NUEVA FUNCIÓN PARA EL BOTÓN ---
+  void _startNavigation() {
+    // 1. Guardamos la ruta en el provider
+    ref.read(navigationRouteProvider.notifier).setRoute(_routePoints);
+
+    // 2. Navegamos a la pantalla de la cámara (Home)
+    GoRouter.of(context).go('/home');
+  }
+
   @override
   Widget build(BuildContext context) {
     final String mapUrl =
-        'https://api.maptiler.com/maps/streets-v4/{z}/{x}/{y}@2x.png?key=$_maptilerApiKey';
+        'https://api.maptiler.com/maps/streets-v4/{z}/{x}/{y}@2x.png?key=Iehyq7K7AM2kXGe17x0i';
 
     return Scaffold(
       body: Stack(
@@ -203,7 +222,6 @@ class _MapScreenState extends State<MapScreen> {
           if (_isLoading)
             const Center(child: CircularProgressIndicator(color: Colors.orange)),
 
-          // 🧭 Nuevo panel flotante de búsqueda
           RouteSearchPanel(
             startController: TextEditingController(text: "Mi ubicación"),
             destinationController: _destinationController,
@@ -212,7 +230,31 @@ class _MapScreenState extends State<MapScreen> {
             showSuggestions: _suggestions.isNotEmpty,
           ),
 
-          const MapShareButton(),
+          // --- 8. BOTÓN DE NAVEGACIÓN (REEMPLAZA A MapShareButton) ---
+          if (_routePoints.isNotEmpty) // Solo se muestra si hay una ruta
+            Positioned(
+              bottom: 24,
+              left: 16,
+              right: 16,
+              child: ElevatedButton.icon(
+                onPressed: _startNavigation,
+                icon: const Icon(Icons.navigation_outlined),
+                label: const Text('Iniciar Navegación'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary, // Color naranja (Corregido)
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  textStyle: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+
           MapFabLocation(
             onPressed: () {
               if (_currentLocation != null) {
